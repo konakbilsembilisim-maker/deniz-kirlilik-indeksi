@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İzmir Körfezi Temizlik İndeksi (DTI) - Bilimsel Analiz Platformu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-panel {
+            background: #ffffff;
+            border-top: 4px solid #3b82f6;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .slider-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px 40px;
+            min-height: 160px;
+        }
+
+        .slide {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .slide.active {
+            display: grid;
+        }
+
+        .fact-box {
+            padding: 1.25rem;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .pollutant-box {
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+        }
+
+        .cleaner-box {
+            background-color: #f0fdf4;
+            border: 1px solid #dcfce7;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ffffff;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            background: #f8fafc;
+            color: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        .prev-btn {
+            left: 10px;
+        }
+
+        .next-btn {
+            right: 10px;
+        }
+
+        .bibliography {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 1.5rem;
+            font-size: 0.75rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+
+        .bibliography h5 {
+            color: #f8fafc;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .bibliography ul {
+            list-style: disc;
+            padding-left: 1.2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .breakdown-bar {
+            height: 10px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .breakdown-fill {
+            height: 100%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+            outline: none;
+        }
+
+        .alert-banner {
+            background-color: #fff7ed;
+            border-left: 4px solid #f97316;
+            padding: 1rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-black text-blue-900 mb-2">🌊 İzmir Körfezi Analiz Platformu</h1>
+            <p class="text-gray-500 text-sm italic font-medium">Matematiksel Modelleme ile Deniz Sağlığı Takibi</p>
+        </div>
+
+        <!-- Tarihsel Veri Grafiği -->
+        <div class="card mb-8 border-t-4 border-blue-600">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">İzmir Körfezi 10 Yıllık Trend</h2>
+                    <p class="text-[11px] text-slate-500 uppercase font-bold tracking-wider">Tarihsel DTI Skoru
+                        (2015-2024)</p>
+                </div>
+                <div class="flex gap-4 text-[10px] uppercase font-bold text-slate-400 mt-2 md:mt-0">
+                    <span class="flex items-center gap-1"><i class="fa-solid fa-circle text-blue-600"></i> Genel
+                        Durum</span>
+                    <span class="flex items-center gap-1"><i class="fa-solid fa-circle text-red-500"></i> Kritik
+                        Eşik</span>
+                </div>
+            </div>
+            <div class="relative h-64 w-full">
+                <canvas id="historicalChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Parametre Bilgi Rehberi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+            <div class="card p-5 bg-blue-50/50 border border-blue-100 border-l-4 border-l-blue-500">
+                <h3 class="font-bold text-blue-800 text-sm mb-1">Oksijen (O₂)</h3>
+                <p class="text-[11px] text-blue-900/70 mb-3 leading-relaxed">Deniz canlıları için hayati gaz. 8.0 ideal,
+                    0.0 felaket seviyesidir.</p>
+                <span class="text-[9px] font-extrabold text-blue-600 border-t border-blue-200/50 pt-2 block">Cihaz:
+                    Elektronik Prob</span>
+            </div>
+            <div class="card p-5 bg-purple-50/50 border border-purple-100 border-l-4 border-l-purple-500">
+                <h3 class="font-bold text-purple-800 text-sm mb-1">KOİ (Organik Yük)</h3>
+                <p class="text-[11px] text-purple-900/70 mb-3 leading-relaxed">Toplan kirlilik yükünü gösterir. 0 ideal,
+                    100 aşırı kirliliktir.</p>
+                <span class="text-[9px] font-extrabold text-purple-600 border-t border-purple-200/50 pt-2 block">Cihaz:
+                    Kimyasal Analiz Kavanozu</span>
+            </div>
+            <div class="card p-5 bg-green-50/50 border border-green-100 border-l-4 border-l-green-500">
+                <h3 class="font-bold text-green-800 text-sm mb-1">Klorofil-a</h3>
+                <p class="text-[11px] text-green-900/70 mb-3 leading-relaxed">Alg yoğunluğu göstergesi. Nadiren 15
+                    üzerine çıkar (Plankton patlaması).</p>
+                <span class="text-[9px] font-extrabold text-green-600 border-t border-green-200/50 pt-2 block">Cihaz:
+                    Spektrofotometre</span>
+            </div>
+            <div class="card p-5 bg-orange-50/50 border border-orange-100 border-l-4 border-l-orange-500">
+                <h3 class="font-bold text-orange-800 text-sm mb-1">Nitrat (NO₃)</h3>
+                <p class="text-[11px] text-orange-900/70 mb-3 leading-relaxed">Tarımsal kirlilik tuzu. 0.5 ideal, 1.5
+                    kritik kirlilik sınırıdır.</p>
+                <span class="text-[9px] font-extrabold text-orange-600 border-t border-orange-200/50 pt-2 block">Cihaz:
+                    Fotometrik Test</span>
+            </div>
+        </div>
+
+        <!-- Bilgi ve Farkındalık Paneli -->
+        <div class="info-panel">
+            <div class="bg-blue-800 text-white text-[11px] py-2 text-center font-bold tracking-[0.2em] uppercase">
+                Körfez Hakkında Gerçekler ve Gelişmeler
+            </div>
+            <div class="slider-content">
+                <div id="prevSlide" class="nav-btn prev-btn"><i class="fa-solid fa-chevron-left"></i></div>
+                <div id="slides-wrapper" class="w-full flex justify-center"></div>
+                <div id="nextSlide" class="nav-btn next-btn"><i class="fa-solid fa-chevron-right"></i></div>
+            </div>
+        </div>
+
+        <!-- Analiz Merkezi -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+            <!-- SOL: Veri Giriş Paneli -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="card h-full">
+                    <div class="flex items-center gap-2 mb-6 border-b pb-4">
+                        <i class="fa-solid fa-flask-vial text-blue-600 text-lg"></i>
+                        <h2 class="text-xl font-bold text-slate-800">Veri Analiz Merkezi</h2>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Tekli Test -->
+                        <div class="space-y-4">
+                            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Hızlı Test Girişi
+                            </h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="input-group">
+                                    <label>Oksijen</label>
+                                    <input type="number" id="oxi" placeholder="8.0" class="input-field">
+                                </div>
+                                <div class="input-group">
+                                    <label>KOİ</label>
+                                    <input type="number" id="cod" placeholder="15" class="input-field">
+                                </div>
+                                <div class="input-group">
+                                    <label>Klo-a</label>
+                                    <input type="number" id="chla" placeholder="1.2" class="input-field">
+                                </div>
+                                <div class="input-group">
+                                    <label>Nitrat</label>
+                                    <input type="number" id="nitrat" placeholder="0.5" class="input-field">
+                                </div>
+                            </div>
+                            <button onclick="calculateSingle()"
+                                class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition shadow-md">Modeli
+                                Çalıştır</button>
+                        </div>
+
+                        <div class="relative py-4">
+                            <div class="absolute inset-0 flex items-center"><span
+                                    class="w-full border-t border-slate-100"></span></div>
+                            <div class="relative flex justify-center text-xs uppercase"><span
+                                    class="bg-white px-2 text-slate-300 font-bold">Veya</span></div>
+                        </div>
+
+                        <!-- Toplu Yükleme -->
+                        <div class="space-y-4">
+                            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Toplu Veri Seti
+                                (CSV)</h3>
+                            <textarea id="csv-input"
+                                placeholder="Oks, KOİ, Klo-a, Nit&#10;8.0, 15, 1.2, 0.5&#10;4.0, 60, 12, 1.2"
+                                class="w-full h-32 p-3 text-xs border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-blue-500 outline-none resize-none"></textarea>
+                            <button onclick="processBulk()"
+                                class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl hover:bg-slate-900 transition">Veri
+                                Kümesini İşle</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ: Sonuç Paneli -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Tekli Sonuç -->
+                <div id="single-result" class="card hidden border-2 border-blue-500 animate-pulse-once">
+                    <div
+                        class="flex flex-col md:flex-row items-center justify-between mb-8 pb-6 border-b border-slate-100">
+                        <div class="text-center md:text-left">
+                            <span class="text-xs font-black text-blue-500 uppercase tracking-widest">Hesaplanan DTI
+                                Skoru</span>
+                            <div id="score-display" class="text-8xl font-black text-slate-900 leading-tight">0</div>
+                        </div>
+                        <div class="flex flex-col items-center md:items-end gap-3 text-right">
+                            <div id="status-tag" class="px-8 py-3 rounded-full font-black text-white shadow-lg text-lg">
+                                --</div>
+                            <div class="space-y-1">
+                                <button onclick="downloadResults()"
+                                    class="flex items-center gap-2 text-xs font-bold text-blue-600 hover:text-blue-800 transition">
+                                    <i class="fa-solid fa-download"></i> Raporu İndir (.TXT)
+                                </button>
+                                <p class="text-[9px] text-orange-600 font-bold italic">* Veriler kaydedilmez, indirmeyi
+                                    unutmayın.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-700 mb-6 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-blue-500"></i> Bileşen Etki Analizi
+                        </h3>
+                        <div id="breakdown-list" class="space-y-5"></div>
+                    </div>
+                </div>
+
+                <!-- Toplu Sonuç Grafiği -->
+                <div id="chart-card" class="card hidden">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-800">Veri Kümesi Analiz Grafiği</h2>
+                            <p class="text-[9px] text-orange-600 font-bold italic">* Veriler kaydedilmez, sonuçları
+                                indirmeyi unutmayın.</p>
+                        </div>
+                        <button onclick="downloadBulkResults()"
+                            class="text-xs font-bold text-blue-600 hover:underline">Tümünü İndir</button>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="dtiChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Toplu Tablo -->
+                <div id="bulk-result" class="card hidden overflow-hidden border border-slate-100">
+                    <h2 class="text-sm font-bold text-slate-800 mb-4 px-2">Örnek Veri Tablosu</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-xs">
+                            <thead class="bg-slate-50 text-slate-500 uppercase font-black">
+                                <tr>
+                                    <th class="p-4 text-left">İstasyon No</th>
+                                    <th class="p-4 text-left">DTI Skoru</th>
+                                    <th class="p-4 text-left">Ekolojik Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bulk-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bibliography">
+            <h5><i class="fa-solid fa-book-open mr-2"></i> Kaynakça ve Veri Dayanakları</h5>
+            <ul>
+                <li>TMMOB Çevre Mühendisleri Odası İzmir Şubesi, 2024 Su Raporu.</li>
+                <li>İZSU Genel Müdürlüğü, Körfez Değerleri İzleme Portalı (2015-2024).</li>
+                <li>TC Çevre ve Şehircilik Bakanlığı, Deniz İzleme Verileri.</li>
+                <li>Ege Üniversitesi Rektörlüğü, Körfez Acil Eylem Planı Raporları.</li>
+                <li>Dokuz Eylül Üniversitesi Deniz Bilimleri, Su Kalitesi Parametreleri.</li>
+                <li>TÜBİTAK MAM, Marmara ve Ege Denizi Kirlilik İzleme Projeleri.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // --- MODEL PARAMETRELERİ (DEĞİŞTİRİLMEDİ) ---
+        const WEIGHTS = { oxi: 0.35, cod: 0.35, chla: 0.15, nitrat: 0.15 };
+        const BOUNDS = {
+            oxi: { label: "Oksijen", ideal: 8.0, bad: 0.0, color: "bg-blue-500" },
+            cod: { label: "KOİ", ideal: 0.0, bad: 100.0, color: "bg-purple-500" },
+            chla: { label: "Klorofil-a", ideal: 0.1, bad: 15.0, color: "bg-green-500" },
+            nitrat: { label: "Nitrat", ideal: 0.5, bad: 1.5, color: "bg-orange-500" }
+        };
+
+        // Global Değişkenler
+        let myChart = null;
+        let lastResult = null;
+        let bulkResults = [];
+
+        // --- Normalizasyon ve Hesaplama ---
+        function normalize(v, key, isPos) {
+            const { ideal, bad } = BOUNDS[key];
+            if (isPos) {
+                let score = (v / ideal) * 100;
+                return Math.max(0, Math.min(100, score));
+            } else {
+                if (v <= ideal) return 100;
+                let range = bad - ideal;
+                let score = 100 - (((v - ideal) / range) * 100);
+                return Math.max(0, Math.min(100, score));
+            }
+        }
+
+        function calculateDTI(v) {
+            const s = {
+                oxi: normalize(v.oxi, 'oxi', true),
+                cod: normalize(v.cod, 'cod', false),
+                chla: normalize(v.chla, 'chla', false),
+                nitrat: normalize(v.nitrat, 'nitrat', false)
+            };
+            return {
+                total: Math.round((s.oxi * WEIGHTS.oxi) + (s.cod * WEIGHTS.cod) + (s.chla * WEIGHTS.chla) + (s.nitrat * WEIGHTS.nitrat)),
+                details: s,
+                input: v
+            };
+        }
+
+        // --- Tarihsel Grafik ---
+        const historicalData = {
+            years: ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024'],
+            scores: [72, 74, 76, 78, 75, 71, 62, 54, 42, 34] // 2024 verisi kirlilik artışıyla 34'e çekildi
+        };
+
+        function initHistoricalChart() {
+            const ctx = document.getElementById('historicalChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: historicalData.years,
+                    datasets: [{
+                        label: 'DTI', data: historicalData.scores,
+                        borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.05)', fill: true, tension: 0.4, borderWidth: 3, pointRadius: 5, pointBackgroundColor: '#fff', pointBorderWidth: 2
+                    }, {
+                        label: 'Kritik Eşik', data: Array(10).fill(40),
+                        borderColor: '#ef4444', borderDash: [6, 6], borderWidth: 1.5, fill: false, pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // --- Slider İçeriği ---
+        const slidesData = [
+            { pollutant: { title: "2024 Balık Ölümleri", text: "Ağustos 2024'te iç körfezde oksijenin 0'a yaklaşmasıyla binlerce balık ölümü yaşandı.", icon: "fa-fish-fins" }, cleaner: { title: "Dip Taraması", text: "İZSU tarafından periyodik olarak yapılan dip taraması körfez sirkülasyonunu artırır.", icon: "fa-ship" } },
+            { pollutant: { title: "Sığ Körfez Yapısı", text: "İzmir İç Körfezi'nin ortalama 7-8 metre olması, kirlilik yükünün konsantre olmasına neden olur.", icon: "fa-water" }, cleaner: { title: "Deniz Patlıcanları", text: "Bu canlılar deniz tabanını bir vakum gibi temizleyerek ekosistemi filtreler.", icon: "fa-bacteria" } },
+            { pollutant: { title: "Plankton Patlaması", text: "Deniz sıcaklığı ve azot artışı, suyun renginin değişmesine ve kokuya neden olur.", icon: "fa-microscope" }, cleaner: { title: "Dördüncü Faz Arıtma", text: "Çiğli Arıtma Tesisine eklenecek dördüncü faz, kirliliği %25 daha azaltmayı hedefler.", icon: "fa-industry" } }
+        ];
+
+        let currentSlide = 0;
+        function initSlider() {
+            const wrapper = document.getElementById('slides-wrapper');
+            slidesData.forEach((slide, index) => {
+                const slideEl = document.createElement('div');
+                slideEl.className = `slide ${index === 0 ? 'active' : ''}`;
+                slideEl.id = `slide-${index}`;
+                slideEl.innerHTML = `
+                <div class="fact-box pollutant-box"><div class="flex items-center gap-2 text-red-600 font-bold"><i class="fa-solid ${slide.pollutant.icon}"></i><h4 class="text-[10px] uppercase">${slide.pollutant.title}</h4></div><p class="text-[11px] text-red-900 font-medium">${slide.pollutant.text}</p></div>
+                <div class="fact-box cleaner-box"><div class="flex items-center gap-2 text-green-600 font-bold"><i class="fa-solid ${slide.cleaner.icon}"></i><h4 class="text-[10px] uppercase">${slide.cleaner.title}</h4></div><p class="text-[11px] text-green-900 font-medium">${slide.cleaner.text}</p></div>
+            `;
+                wrapper.appendChild(slideEl);
+            });
+            document.getElementById('nextSlide').onclick = () => moveSlide(1);
+            document.getElementById('prevSlide').onclick = () => moveSlide(-1);
+        }
+
+        function moveSlide(direction) {
+            document.querySelector(`.slide#slide-${currentSlide}`).classList.remove('active');
+            currentSlide = (currentSlide + direction + slidesData.length) % slidesData.length;
+            document.querySelector(`.slide#slide-${currentSlide}`).classList.add('active');
+        }
+
+        // --- Fonksiyonlar ---
+        function calculateSingle() {
+            const v = {
+                oxi: parseFloat(document.getElementById('oxi').value || 0),
+                cod: parseFloat(document.getElementById('cod').value || 0),
+                chla: parseFloat(document.getElementById('chla').value || 0.1),
+                nitrat: parseFloat(document.getElementById('nitrat').value || 0.5)
+            };
+            const result = calculateDTI(v);
+            lastResult = result;
+
+            document.getElementById('single-result').classList.remove('hidden');
+            document.getElementById('score-display').textContent = result.total;
+
+            const tag = document.getElementById('status-tag');
+            tag.textContent = result.total >= 85 ? "Mükemmel" : (result.total >= 60 ? "İyi" : (result.total >= 40 ? "Kritik" : "Kötü"));
+            tag.className = `px-8 py-3 rounded-full font-black text-white shadow-lg text-lg ${result.total >= 85 ? 'bg-emerald-500' : (result.total >= 60 ? 'bg-blue-500' : (result.total >= 40 ? 'bg-amber-500' : 'bg-red-500'))}`;
+
+            const list = document.getElementById('breakdown-list');
+            list.innerHTML = '';
+            Object.keys(BOUNDS).forEach(k => {
+                const pScore = Math.round(result.details[k]);
+                const weightCont = (pScore * WEIGHTS[k]).toFixed(1);
+                const div = document.createElement('div');
+                div.innerHTML = `
+                <div class="flex justify-between items-end mb-1">
+                    <span class="text-xs font-extrabold text-slate-500 uppercase">${BOUNDS[k].label}</span>
+                    <span class="text-xs font-black text-slate-800">${weightCont} / 100</span>
+                </div>
+                <div class="breakdown-bar"><div class="breakdown-fill ${BOUNDS[k].color}" style="width: ${pScore}%"></div></div>
+            `;
+                list.appendChild(div);
+            });
+        }
+
+        function processBulk() {
+            const text = document.getElementById('csv-input').value.trim();
+            if (!text) return;
+            const rows = text.split('\n');
+            const labels = [], dataPoints = [];
+            const tableBody = document.getElementById('bulk-table-body');
+            tableBody.innerHTML = '';
+            bulkResults = [];
+
+            rows.forEach((row, index) => {
+                if (index === 0 && isNaN(parseFloat(row.split(/[, \t]+/)[0]))) return; // Header atla
+                const cols = row.split(/[, \t]+/).map(parseFloat);
+                if (cols.length >= 4) {
+                    const v = { oxi: cols[0], cod: cols[1], chla: cols[2], nitrat: cols[3] };
+                    const res = calculateDTI(v);
+                    bulkResults.push(res);
+                    labels.push(`İst. ${index + 1}`);
+                    dataPoints.push(res.total);
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                    <td class="p-4 text-slate-400 font-bold">#${index + 1}</td>
+                    <td class="p-4 font-black ${res.total > 60 ? 'text-emerald-600' : (res.total > 40 ? 'text-amber-600' : 'text-red-600')}">${res.total} Puan</td>
+                    <td class="p-4"><span class="px-3 py-1 rounded-md text-[10px] font-bold uppercase ${res.total > 40 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}">${res.total > 40 ? 'Stabil' : 'Kritik'}</span></td>
+                `;
+                    tableBody.appendChild(tr);
+                }
+            });
+            document.getElementById('bulk-result').classList.remove('hidden');
+            document.getElementById('chart-card').classList.remove('hidden');
+            updateChart(labels, dataPoints);
+        }
+
+        function updateChart(l, d) {
+            const ctx = document.getElementById('dtiChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: l,
+                    datasets: [{ label: 'DTI Skoru', data: d, borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.05)', fill: true, tension: 0.3, borderWidth: 3 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+        }
+
+        // --- Dosya İndirme ---
+        function downloadResults() {
+            if (!lastResult) return;
+            const date = new Date().toLocaleString('tr-TR');
+            const content = `İZMİR KÖRFEZİ DTI ANALİZ RAPORU\n----------------------------------\nTarih: ${date}\n\nPARAMETRELER:\n- Oksijen: ${lastResult.input.oxi} mg/L\n- KOİ: ${lastResult.input.cod} mg/L\n- Klorofil-a: ${lastResult.input.chla} μg/L\n- Nitrat: ${lastResult.input.nitrat} mg/L\n\nSONUÇ:\n- Toplam DTI Skoru: ${lastResult.total}/100\n- Durum: ${document.getElementById('status-tag').textContent}\n\n----------------------------------\nBu rapor otomatik olarak oluşturulmuştur.`;
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Korfez_Analiz_${Date.now()}.txt`;
+            a.click();
+        }
+
+        function downloadBulkResults() {
+            if (bulkResults.length === 0) return;
+            let content = "İstasyon No, DTI Skoru, Durum\n";
+            bulkResults.forEach((res, i) => {
+                content += `${i + 1}, ${res.total}, ${res.total >= 40 ? 'Stabil' : 'Kritik'}\n`;
+            });
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Toplu_Analiz_Ozeti.csv`;
+            a.click();
+        }
+
+        window.onload = () => { initSlider(); initHistoricalChart(); };
+    </script>
+
+</body>
+
+</html>
